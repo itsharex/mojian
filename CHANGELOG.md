@@ -1,5 +1,24 @@
 # Changelog
 
+## 0.7.7
+
+- MyGo `v0.11.1` runtime upgrade: brings incremental line shaping on editor edits, Markdown list and
+  quote continuation on Enter, multi-cursor paste line splitting, GFM tag filtering and table
+  backslash fixes, terminal VT render-state and Windows path-link improvements, and refreshed
+  embedded Linux `mojian-server` binaries.
+- Auto-detected indentation: enables `editor.IndentDetect` by default (below per-pane overrides and
+  `.editorconfig`) and caches `editor.DetectIndent` per pane/note so the editor, status bar, and LSP
+  formatting automatically respect a file's own tabs or spaces.
+- Mixed line endings & CR indicator: uses `Buffer.MixedLineEndings()` in the status bar to highlight
+  `Mixed` line endings with one-click normalization to `LF`, and adds `CR` display and conversion.
+- Markdown preview upgrades: enables collapsible YAML/TOML Front Matter blocks via
+  `EnableFrontmatter()` and tunes inline code sizing (`InlineCodeSize: 0.9`) while keeping full
+  dynamic light/dark theme inheritance.
+- Native unfocused-list contrast: sets `KeepAccent` on search-driven modal lists (Command Palette,
+  Quick Open, Project Search, Go to Symbol, Workspace Symbols, References, Problems, Code Actions,
+  SSH Hosts, Terminal Sessions) and adopts `Emphasized(c)` for Git and folder picker lists so
+  selected rows stay legible when focus moves away.
+
 ## 0.7.6
 
 - Quick Open & Command Palette upgrade: adds boundary/contiguous/prefix fuzzy scoring and
