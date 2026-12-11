@@ -274,6 +274,7 @@ func (a *app) palette(c *ui.Context, k *colors) {
 			chosen = a.paletteSel
 		}
 		a.paletteList.Selected = &a.paletteSel
+		a.paletteList.KeepAccent = true
 		a.paletteList.Key = func(i int) any { return items[i].id }
 		list := ui.List(c, &a.paletteList, len(items), func(i int) {
 			it := items[i]
@@ -481,6 +482,7 @@ func (a *app) quickOpenModal(c *ui.Context, k *colors) {
 			chosen = a.quickSel
 		}
 		a.quickList.Selected = &a.quickSel
+		a.quickList.KeepAccent = true
 		a.quickList.Key = func(i int) any {
 			if lineOnly {
 				return "goto-line"

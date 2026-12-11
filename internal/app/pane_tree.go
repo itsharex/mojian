@@ -23,61 +23,63 @@ type pane struct {
 
 	// Preview shows Markdown rendered rather than as source; assetView
 	// holds what a picture or a PDF viewer has loaded.
-	Preview         bool
-	previewScroll   ui.ScrollState
-	md              *markdown.Options
-	assetView       *assetView
-	dragging        bool
-	closing         bool // fading out before the split closes
-	closeStarted    bool
-	hideStarted     bool    // a zoom hid it; its fade over the old place has begun
-	lastBounds      ui.Rect // where the card showed, for its overlay
-	enter           bool    // fades and slides in as a new pane, or back from a zoom
-	enterX          float32
-	enterY          float32
-	emptyQuery      string // the file search in an empty pane
-	emptySel        int
-	blameLine       int
-	blameVer        uint64
-	blameSeq        int
-	blameText       string
-	blameInlay      *editor.Inlay
-	inlayNote       *note
-	inlayVer        uint64
-	inlaySeq        int
-	inlayLoaded     bool
-	inlayHints      []editor.Inlay
-	sigOffset       int
-	sigVer          uint64
-	sigSeq          int
-	sigHelp         *lsp.SignatureHelp
-	sigDismissedVer uint64
-	sigDismissedOff int
-	symNote         *note
-	symVer          uint64
-	symSeq          int
-	symLoaded       bool
-	symLSP          bool
-	symList         []lsp.Symbol
-	symLine         int
-	symCrumb        string
-	hlOffset        int
-	hlVer           uint64
-	hlSeq           int
-	hlRanges        []editor.TextBackground
-	compResults     []lsp.CompletionResult
-	compResolved    map[int]lsp.CompletionResult
-	compInFlight    map[int]bool
-	compSeq         int
-	compOpen        bool
-	compPrevOpen    bool
-	compSelectedIdx int
-	compStartVer    uint64
-	compAcceptHint  bool
-	indentOverride  editor.IndentStyle
-	tabSizeOverride int
-	lastScrollY     float64
-	vim             *vim.State
+	Preview            bool
+	previewScroll      ui.ScrollState
+	md                 *markdown.Options
+	assetView          *assetView
+	dragging           bool
+	closing            bool // fading out before the split closes
+	closeStarted       bool
+	hideStarted        bool    // a zoom hid it; its fade over the old place has begun
+	lastBounds         ui.Rect // where the card showed, for its overlay
+	enter              bool    // fades and slides in as a new pane, or back from a zoom
+	enterX             float32
+	enterY             float32
+	emptyQuery         string // the file search in an empty pane
+	emptySel           int
+	blameLine          int
+	blameVer           uint64
+	blameSeq           int
+	blameText          string
+	blameInlay         *editor.Inlay
+	inlayNote          *note
+	inlayVer           uint64
+	inlaySeq           int
+	inlayLoaded        bool
+	inlayHints         []editor.Inlay
+	sigOffset          int
+	sigVer             uint64
+	sigSeq             int
+	sigHelp            *lsp.SignatureHelp
+	sigDismissedVer    uint64
+	sigDismissedOff    int
+	symNote            *note
+	symVer             uint64
+	symSeq             int
+	symLoaded          bool
+	symLSP             bool
+	symList            []lsp.Symbol
+	symLine            int
+	symCrumb           string
+	hlOffset           int
+	hlVer              uint64
+	hlSeq              int
+	hlRanges           []editor.TextBackground
+	compResults        []lsp.CompletionResult
+	compResolved       map[int]lsp.CompletionResult
+	compInFlight       map[int]bool
+	compSeq            int
+	compOpen           bool
+	compPrevOpen       bool
+	compSelectedIdx    int
+	compStartVer       uint64
+	compAcceptHint     bool
+	indentOverride     editor.IndentStyle
+	tabSizeOverride    int
+	indentDetectedNote *note
+	indentDetected     editor.Indentation
+	lastScrollY        float64
+	vim                *vim.State
 
 	loading          bool
 	loadErr          string

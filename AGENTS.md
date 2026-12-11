@@ -89,7 +89,7 @@ build. `go tool mygo migrate-ui .` previews UI API migrations for MyGo version b
   them with `go generate ./internal/remotebin` after a server/protocol or MyGo change, never
   hand-edit them, and after a MyGo upgrade copy the Linux `libghostty-vt-*.so` files with their
   SHA-256 checked against the pinned MyGo's `plugins/terminal/mygo-plugin.json`.
-- MyGo is `v0.10.0`; check the pinned source at `$(go list -m -f '{{.Dir}}' github.com/egoist/mygo)`
+- MyGo is `v0.11.1`; check the pinned source at `$(go list -m -f '{{.Dir}}' github.com/egoist/mygo)`
   before using an API, especially `ui/doc.go` and the widget's implementation comments.
 - `.github/workflows/ci.yml` runs `mygo vet` and `go test` on macOS, Linux and Windows for pushes and pull requests, and `.github/workflows/release.yml` builds and publishes tags. Still verify locally before yielding: `go test ./...` and `go tool mygo vet .`; for a visible change also `go tool mygo dev` with a screenshot or the running app, not just a green test.
 - Windows is a full client: its local server owns terminals, and it reaches SSH hosts through its

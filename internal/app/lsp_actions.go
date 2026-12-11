@@ -147,6 +147,7 @@ func (a *app) refsModal(c *ui.Context, k *colors) {
 			chosen = a.refsSel
 		}
 		a.refsList.Selected = &a.refsSel
+		a.refsList.KeepAccent = true
 		a.refsList.Key = func(i int) any {
 			it := filtered[i]
 			return it.Rel + ":" + strconv.Itoa(it.Line) + ":" + strconv.Itoa(i)
@@ -430,6 +431,7 @@ func (a *app) workspaceSymbolsModal(c *ui.Context, k *colors) {
 			chosen = a.wsSymbolsSel
 		}
 		a.wsSymbolsList.Selected = &a.wsSymbolsSel
+		a.wsSymbolsList.KeepAccent = true
 		a.wsSymbolsList.Key = func(i int) any {
 			it := items[i]
 			return it.Rel + ":" + it.Name + ":" + strconv.Itoa(it.Line) + ":" + strconv.Itoa(i)
@@ -556,6 +558,7 @@ func (a *app) problemsModal(c *ui.Context, k *colors) {
 			chosen = a.problemsSel
 		}
 		a.problemsList.Selected = &a.problemsSel
+		a.problemsList.KeepAccent = true
 		a.problemsList.Key = func(i int) any {
 			it := filtered[i]
 			return it.Rel + ":" + strconv.Itoa(it.Line) + ":" + strconv.Itoa(i)
@@ -941,6 +944,7 @@ func (a *app) codeActionsModal(c *ui.Context, k *colors) {
 			return
 		}
 		a.codeActionsList.Selected = &a.codeActionsSel
+		a.codeActionsList.KeepAccent = true
 		a.codeActionsList.Key = func(i int) any { return fmt.Sprintf("ca:%d:%s", i, items[i].Title) }
 		list := ui.List(c, &a.codeActionsList, len(items), func(i int) {
 			it := items[i]

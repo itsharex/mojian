@@ -38,7 +38,10 @@ func (a *app) markdownBody(c *ui.Context, k *colors, p *pane, overlay bool) {
 		ui.Column(c).MaxWidth(780).AlignSelf(ui.Center).
 			Padding(26, 34, 44, 34).Children(func() {
 			if p.md == nil {
-				opts := &markdown.Options{}
+				opts := &markdown.Options{
+					Theme: &markdown.Theme{InlineCodeSize: 0.9},
+				}
+				opts.EnableFrontmatter()
 				local := a.store == nil || !a.store.IsRemote()
 				var remoteRead func(string) ([]byte, error)
 				if !local && a.store != nil {

@@ -178,29 +178,43 @@ func (a *app) statusBar(c *ui.Context, k *colors) {
 
 			a.statusIndentMenu(c, k, p)
 
+			buf := p.Note.Buffer()
+			mixedEOL := buf.MixedLineEndings()
+			ending := buf.LineEnding()
 			eol := "LF"
-			isCRLF := p.Note.Buffer().LineEnding() == "\r\n"
-			if isCRLF {
+			switch ending {
+			case "\r\n":
 				eol = "CRLF"
+			case "\r":
+				eol = "CR"
+			}
+			tooltip := "Click to toggle LF / CRLF"
+			nextEnding := "\r\n"
+			if ending != "\n" {
+				nextEnding = "\n"
+			}
+			eolColor := k.TextFaint
+			if mixedEOL {
+				eol = "Mixed"
+				tooltip = "Mixed line endings — click to convert to LF"
+				nextEnding = "\n"
+				eolColor = k.Attention
 			}
 			eolBtn := ui.ButtonBase(c.Key("status-eol")).Padding(1, 5).Radius(4).
-				Cursor(ui.CursorPointer).Tooltip("Click to toggle LF / CRLF").Label("Line ending " + eol)
+				Cursor(ui.CursorPointer).Tooltip(tooltip).Label("Line ending " + eol)
 			if eolBtn.Hovered() {
 				eolBtn.Background(k.Hover)
 			}
 			if eolBtn.Clicked() {
 				noteRef := p.Note
-				nextEnding := "\r\n"
-				if isCRLF {
-					nextEnding = "\n"
-				}
+				target := nextEnding
 				a.later(func() {
-					noteRef.Buffer().SetLineEnding(nextEnding)
+					noteRef.Buffer().SetLineEnding(target)
 					a.invalidate()
 				})
 			}
 			eolBtn.Children(func() {
-				ui.Text(c, eol).FontSize(c.Theme().Rem(11.0 / 13)).TextColor(k.TextFaint).Shrink(0)
+				ui.Text(c, eol).FontSize(c.Theme().Rem(11.0 / 13)).TextColor(eolColor).Shrink(0)
 			})
 
 			if lang := p.Note.Buffer().Language(); lang != nil && lang.Name != "" {

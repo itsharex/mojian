@@ -80,6 +80,7 @@ func (a *app) symbolsModal(c *ui.Context, k *colors) {
 			chosen = a.symbolsSel
 		}
 		a.symbolsList.Selected = &a.symbolsSel
+		a.symbolsList.KeepAccent = true
 		a.symbolsList.Key = func(i int) any {
 			s := filtered[i]
 			return s.Name + ":" + strconv.Itoa(s.Line) + ":" + strconv.Itoa(i)

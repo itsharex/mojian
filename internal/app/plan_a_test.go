@@ -472,3 +472,79 @@ func newDirectStore(t *testing.T, root string) *store {
 	}
 	return s
 }
+
+func TestIndentDetectAndMixedLineEndingsInStatusBar(t *testing.T) {
+	root := t.TempDir()
+	if err := os.WriteFile(filepath.Join(root, "tabs.js"), []byte("function f() {\n\treturn 1\n}\n"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(filepath.Join(root, "mixed.txt"), []byte("one\r\ntwo\nthree\n"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	a := &app{workspace: &workspace{store: newDirectStore(t, root)}}
+	a.ShowStatusBar = true
+	a.EditorTabSize = 4
+
+	tabsNote := a.store.ByRelPath("tabs.js")
+	a.openNote(tabsNote)
+	p := a.focusPane()
+	style, size := a.effectiveIndent(p, tabsNote)
+	if style != editor.IndentDetect || size != 4 {
+		t.Fatalf("effectiveIndent = (%v, %d), want (IndentDetect, 4)", style, size)
+	}
+	if a.insertSpacesFor(p, tabsNote) {
+		t.Fatal("expected tab-indented JS file to detect tabs")
+	}
+	tt := ui.NewTester(a.view, 1100, 700)
+	tt.Frame()
+	if !tt.HasText("Tabs: 4") {
+		t.Fatalf("expected status bar to show Tabs: 4, got %v", tt.Texts())
+	}
+
+	mixedNote := a.store.ByRelPath("mixed.txt")
+	a.openNote(mixedNote)
+	tt.Frame()
+	if !tt.HasText("Mixed") {
+		t.Fatalf("expected status bar to show Mixed for mixed line endings, got %v", tt.Texts())
+	}
+	if err := tt.Click("Line ending Mixed"); err != nil {
+		t.Fatalf("click mixed EOL button: %v", err)
+	}
+	tt.Frame()
+	tt.Frame()
+	if mixedNote.Buffer().MixedLineEndings() || mixedNote.Buffer().LineEnding() != "\n" {
+		t.Fatalf("expected clicking Mixed to normalize to LF, got mixed=%v ending=%q",
+			mixedNote.Buffer().MixedLineEndings(), mixedNote.Buffer().LineEnding())
+	}
+	if !tt.HasText("LF") {
+		t.Fatalf("expected status bar to show LF after normalizing, got %v", tt.Texts())
+	}
+}
+
+func TestMarkdownPreviewShowsCollapsibleFrontmatter(t *testing.T) {
+	a := newProjectApp(t)
+	n := a.currentNote()
+	n.Buffer().Set("---\ntitle: Mojian\ntags:\n  - notes\n---\n\n# Hello\n\nBody with `inline`.\n")
+	p := a.focusPane()
+	p.Preview = true
+	p.md = nil
+
+	tt := ui.NewTester(a.view, 1100, 700)
+	tt.Frame()
+	if !tt.HasText("Front matter") && !tt.HasText("Front Matter") {
+		t.Fatalf("expected collapsible front matter block in preview, got %v", tt.Texts())
+	}
+	if !tt.HasText("Hello") {
+		t.Fatalf("expected heading text in preview, got %v", tt.Texts())
+	}
+}
+
+func TestCommandPaletteKeepsListAccent(t *testing.T) {
+	a := newProjectApp(t)
+	a.openPalette()
+	tt := ui.NewTester(a.view, 1100, 700)
+	tt.Frame()
+	if !a.paletteList.KeepAccent {
+		t.Fatal("expected command palette list to set KeepAccent for unfocused list under search field")
+	}
+}

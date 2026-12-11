@@ -62,9 +62,9 @@ func (a *app) invalidateEditorConfig() {
 }
 
 // effectiveIndent resolves indentation style and tab width for a pane/note:
-// explicit per-pane override > .editorconfig > global settings.
+// explicit per-pane override > .editorconfig > detected from file > global settings.
 func (a *app) effectiveIndent(p *pane, n *note) (editor.IndentStyle, int) {
-	style := editor.IndentAuto
+	style := editor.IndentDetect
 	size := a.tabSize()
 	if n != nil {
 		ec := a.ecPropsFor(n)
@@ -91,6 +91,34 @@ func (a *app) effectiveIndent(p *pane, n *note) (editor.IndentStyle, int) {
 	return style, size
 }
 
+const indentDetectSample = 64 << 10
+
+// detectedIndentFor detects n's indentation from the start of its buffer and
+// caches the result per pane/note, matching editor.IndentDetect's once-per-buffer
+// behavior.
+func (a *app) detectedIndentFor(p *pane, n *note) editor.Indentation {
+	if n == nil || n.Buffer() == nil {
+		return editor.Indentation{}
+	}
+	if p != nil && p.indentDetectedNote == n {
+		return p.indentDetected
+	}
+	buf := n.Buffer()
+	if !n.Loaded && buf.Len() == 0 {
+		return editor.Indentation{}
+	}
+	limit := buf.Len()
+	if limit > indentDetectSample {
+		limit = indentDetectSample
+	}
+	ind := editor.DetectIndent(buf.Slice(0, limit))
+	if p != nil {
+		p.indentDetectedNote = n
+		p.indentDetected = ind
+	}
+	return ind
+}
+
 // insertSpacesFor reports whether formatting/editing n in p uses spaces.
 func (a *app) insertSpacesFor(p *pane, n *note) bool {
 	style, _ := a.effectiveIndent(p, n)
@@ -100,8 +128,16 @@ func (a *app) insertSpacesFor(p *pane, n *note) bool {
 	case editor.IndentSpaces:
 		return true
 	default:
-		if n != nil && strings.EqualFold(filepath.Ext(n.Path), ".go") {
-			return false
+		if ind := a.detectedIndentFor(p, n); ind.Style != editor.IndentAuto {
+			return ind.Style == editor.IndentSpaces
+		}
+		if n != nil {
+			if lang := n.Buffer().Language(); lang != nil && lang.HardTabs {
+				return false
+			}
+			if strings.EqualFold(filepath.Ext(n.Path), ".go") {
+				return false
+			}
 		}
 		return true
 	}

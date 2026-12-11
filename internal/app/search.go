@@ -817,6 +817,7 @@ func (a *app) renderSearchUI(c *ui.Context, k *colors, st *searchState, isModal 
 		}
 
 		opts := st.options()
+		st.list.KeepAccent = true
 		list := ui.List(c, &st.list, len(rows), func(i int) {
 			r := rows[i]
 			selected := i == st.sel

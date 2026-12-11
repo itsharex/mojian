@@ -268,12 +268,12 @@ func (a *app) pickerMain(c *ui.Context, k *colors) {
 		openPath := ""
 		list := ui.List(c, &a.pickerList, len(a.pickerEntries), func(i int) {
 			e := a.pickerEntries[i]
-			selected := i == a.pickerSel
+			emph := i == a.pickerSel && a.pickerList.Emphasized(c)
 			row := ui.Row(c.Key("pick:"+e.Path)).Height(rowH).Padding(0, rowPadX).
 				Gap(rowGap).Radius(radius).AlignItems(ui.Center).Cursor(ui.CursorPointer).
 				Label(e.Name)
 			fg, icon := k.Text, k.TextMuted
-			if selected {
+			if emph {
 				fg = c.Theme().AccentText
 				icon = fg.Alpha(0.9)
 			} else if row.Hovered() {

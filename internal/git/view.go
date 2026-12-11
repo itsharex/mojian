@@ -284,12 +284,13 @@ func (p *Page) files(c *ui.Context, k *theme.Colors) {
 		p.list.MoveAnimation = motion.ListMove
 		list := ui.List(c, &p.list, len(p.Changes), func(i int) {
 			ch := p.Changes[i]
+			emph := i == p.Sel && p.list.Emphasized(c)
 			row := ui.Row(c.Key("git:"+ch.Display)).Height(34).Padding(0, 10).
 				Gap(10).Radius(theme.Radius).AlignItems(ui.Center).Cursor(ui.CursorPointer).
 				Label(ch.Display).Tooltip(ch.Display + " — " + statusLabel(ch.Status)).
 				PopoverMenu(func(m *ui.Menu) { p.h.FileMenu(m, ch.Display) })
 			fg, muted, icon := k.Text, k.TextFaint, k.TextMuted
-			if i == p.Sel {
+			if emph {
 				fg = c.Theme().AccentText
 				muted, icon = fg.Alpha(0.9), fg.Alpha(0.9)
 			} else if row.Hovered() {
@@ -310,12 +311,12 @@ func (p *Page) files(c *ui.Context, k *theme.Colors) {
 				})
 				if ch.Staged {
 					col := k.DiffAdd
-					if i == p.Sel {
+					if emph {
 						col = fg
 					}
 					ui.Icon(c, icons.Icon("check")).Size(12, 12).TextColor(col).Tooltip("Staged")
 				}
-				p.statusBadge(c, k, ch.Status, i == p.Sel)
+				p.statusBadge(c, k, ch.Status, emph)
 			})
 		}).Grow(1).MinHeight(0).Padding(6, 7).Gap(6)
 		if list.Changed() {
@@ -386,12 +387,13 @@ func (p *Page) commits(c *ui.Context, k *theme.Colors) {
 	p.historyList.MoveAnimation = motion.ListMove
 	list := ui.List(c, &p.historyList, len(p.Commits), func(i int) {
 		commit := p.Commits[i]
+		emph := i == p.CommitSel && p.historyList.Emphasized(c)
 		row := ui.Row(c.Key("git-commit:"+commit.Hash)).Height(34).Padding(0, 10).
 			Gap(10).Radius(theme.Radius).AlignItems(ui.Center).Cursor(ui.CursorPointer).
 			Label(commit.Subject).
 			Tooltip(commit.Short + " · " + commit.Author + " · " + commit.When)
 		fg, muted, icon := k.Text, k.TextFaint, k.TextMuted
-		if i == p.CommitSel {
+		if emph {
 			fg = c.Theme().AccentText
 			muted, icon = fg.Alpha(0.9), fg.Alpha(0.9)
 		} else if row.Hovered() {

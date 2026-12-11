@@ -83,6 +83,7 @@ func (a *app) sshPicker(c *ui.Context, k *colors) {
 			return
 		}
 		a.sshList.Selected = &a.sshSel
+		a.sshList.KeepAccent = true
 		a.sshList.Key = func(i int) any { return filtered[i].Address }
 		list := ui.List(c, &a.sshList, len(filtered), func(i int) {
 			h := filtered[i]
@@ -420,6 +421,7 @@ func (a *app) sessionPickerModal(c *ui.Context, k *colors) {
 			return
 		}
 		a.sessionList.Selected = &a.sessionSel
+		a.sessionList.KeepAccent = true
 		a.sessionList.Key = func(i int) any { return filtered[i].ID }
 		list := ui.List(c, &a.sessionList, len(filtered), func(i int) {
 			info := filtered[i]
